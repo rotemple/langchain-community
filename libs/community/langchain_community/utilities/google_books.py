@@ -1,7 +1,7 @@
 """Util that calls Google Books."""
 
 from typing import Dict, List, Optional
-
+import pandas as pd
 import requests
 from langchain_core.utils import get_from_dict_or_env
 from pydantic import BaseModel, ConfigDict, model_validator
@@ -70,21 +70,25 @@ class GoogleBooksAPIWrapper(BaseModel):
         results = []
         results.append(start)
         i = 1
-
+        #patch
+        information = []
         for book in books:
-            info = book["volumeInfo"]
-            title = info["title"]
-            authors = self._format_authors(info["authors"])
-            summary = info["description"]
-            source = info["infoLink"]
-
-            desc = f'{i}. "{title}" by {authors}: {summary}\n'
-            desc += f"You can read more at {source}"
-            results.append(desc)
-
-            i += 1
-
-        return "\n\n".join(results)
+            try:
+                info = book["volumeInfo"]
+                title = info["title"]
+                authors = self._format_authors(info["authors"])
+                summary = info["description"]
+                source = info["infoLink"]
+    
+                desc = f'{i}. "{title}" by {authors}: {summary}\n'
+                desc += f"You can read more at {source}"
+                results.append(desc)
+                informationa.append(info)
+                i += 1
+            except:
+                pass
+            
+        return pd.DataFrame(information) 
 
     def _format_authors(self, authors: List) -> str:
         if len(authors) == 1:
